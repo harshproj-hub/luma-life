@@ -1,7 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE TABLE IF NOT EXISTS users(id UUID PRIMARY KEY DEFAULT gen_random_uuid(),name VARCHAR(80) NOT NULL,email VARCHAR(180) NOT NULL UNIQUE,password_hash TEXT NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
 CREATE TABLE IF NOT EXISTS user_settings(user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,preferences JSONB NOT NULL DEFAULT '{}'::jsonb,updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
-CREATE TABLE IF NOT EXISTS records(id UUID PRIMARY KEY DEFAULT gen_random_uuid(),user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,type VARCHAR(24) NOT NULL CHECK(type IN('task','habit','journal','goal','routine','sleep','mood','hydration','book','event','reflection','vision','exercise','note')),title VARCHAR(180) NOT NULL,body TEXT,data JSONB NOT NULL DEFAULT '{}'::jsonb,completed BOOLEAN NOT NULL DEFAULT FALSE,occurred_at TIMESTAMPTZ,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS records(id UUID PRIMARY KEY DEFAULT gen_random_uuid(),user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,type VARCHAR(24) NOT NULL CHECK(type IN('task','habit','journal','goal','routine','sleep','mood','hydration','book','event','reflection','vision','exercise','note','finance')),title VARCHAR(180) NOT NULL,body TEXT,data JSONB NOT NULL DEFAULT '{}'::jsonb,completed BOOLEAN NOT NULL DEFAULT FALSE,occurred_at TIMESTAMPTZ,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
 CREATE INDEX IF NOT EXISTS records_user_type_date_idx ON records(user_id,type,occurred_at DESC);
 
 -- Extended modules: calendar, cycle care, sleep analytics, vision board and reminders.
@@ -108,3 +108,6 @@ CREATE TABLE IF NOT EXISTS reminders (
  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS reminders_due_idx ON reminders(remind_at) WHERE sent_at IS NULL;
+
+ALTER TABLE records DROP CONSTRAINT IF EXISTS records_type_check;
+ALTER TABLE records ADD CONSTRAINT records_type_check CHECK(type IN('task','habit','journal','goal','routine','sleep','mood','hydration','book','event','reflection','vision','exercise','note','finance'));
