@@ -111,3 +111,15 @@ CREATE INDEX IF NOT EXISTS reminders_due_idx ON reminders(remind_at) WHERE sent_
 
 ALTER TABLE records DROP CONSTRAINT IF EXISTS records_type_check;
 ALTER TABLE records ADD CONSTRAINT records_type_check CHECK(type IN('task','habit','journal','goal','routine','sleep','mood','hydration','book','event','reflection','vision','exercise','note','finance'));
+
+-- Google Calendar OAuth credentials are encrypted by the API before storage.
+CREATE TABLE IF NOT EXISTS google_calendar_connections (
+ user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+ google_email VARCHAR(254),
+ encrypted_tokens TEXT NOT NULL,
+ scope TEXT,
+ updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE calendar_events ADD COLUMN IF NOT EXISTS google_event_id TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS calendar_events_google_unique_idx
+ ON calendar_events(user_id,google_event_id) WHERE google_event_id IS NOT NULL;
