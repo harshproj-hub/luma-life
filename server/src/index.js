@@ -1,6 +1,6 @@
 import express from "express"; import crypto from "node:crypto"; import cors from "cors"; import helmet from "helmet"; import bcrypt from "bcryptjs"; import jwt from "jsonwebtoken"; import dotenv from "dotenv"; import {z} from "zod"; import {query} from "./db.js";
 dotenv.config(); const app=express(); app.use(helmet()); const allowedOrigins=(process.env.CLIENT_ORIGIN||"http://localhost:5173").split(",").map(x=>x.trim()); app.use(cors({origin:(origin,cb)=>!origin||allowedOrigins.includes(origin)?cb(null,true):cb(new Error("Origin not allowed")),credentials:true})); app.use(express.json({limit:"2mb"}));
-const types=["task","habit","journal","goal","routine","sleep","mood","hydration","book","event","reflection","vision","exercise","note"];
+const types=["task","habit","journal","goal","routine","sleep","mood","hydration","book","event","reflection","vision","exercise","note","finance"];
 function auth(req,res,next){const t=req.headers.authorization?.replace(/^Bearer\s+/i,"");try{if(!t)throw 0;req.user=jwt.verify(t,process.env.JWT_SECRET);next()}catch{return res.status(401).json({error:"Please sign in again."})}}
 const token=u=>jwt.sign({id:u.id,email:u.email,name:u.name},process.env.JWT_SECRET,{expiresIn:"7d"});
 app.get("/api/health",(_,res)=>res.json({status:"ok"}));
