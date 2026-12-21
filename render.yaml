@@ -4,7 +4,7 @@ services:
     runtime: node
     rootDir: server
     plan: free
-    buildCommand: npm install
+    buildCommand: npm install && npm audit fix && npm audit --omit=dev --audit-level=high
     startCommand: npm run migrate && npm start
     healthCheckPath: /api/health
     envVars:
